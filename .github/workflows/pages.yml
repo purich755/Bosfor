@@ -20,7 +20,7 @@ jobs:
       - name: Собрать только файлы сайта
         run: |
           mkdir -p _site
-          cp -r index.html assets js _site/
+          cp -r index.html assets js v2 compare _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

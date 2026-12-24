@@ -7,4 +7,5 @@ __pycache__/
 .claude/
 tools/*
 !tools/build.mjs
+!tools/build-v2.mjs
 !tools/serve.mjs
