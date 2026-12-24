@@ -224,6 +224,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.14)}
   .tels{grid-template-columns:1fr;gap:20px}.tels a{font-size:28px}.map{height:220px}.way .btn{flex:1 1 auto}
   .giant{height:46vw}
 }
+@media(max-width:359px){.pick{font-size:23px}.rit-nav button{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
 }
