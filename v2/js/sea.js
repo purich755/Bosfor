@@ -104,7 +104,7 @@
     gl.uniform2f(pr.u('uRes'), w, h); gl.uniform2f(pr.u('uF'), port ? .5 : .43, .66); gl.uniform4fv(pr.u('uCA'), CA); gl.uniform4f(pr.u('uCU'), CU[0], CU[1], CU[2], cy); gl.uniform4fv(pr.u('uTR'), TR); gl.uniform4fv(pr.u('uKC'), KC);
     gl.uniform3f(pr.u('uTk'), 1, TK[0] / TK[1] * h / w, TK[1] / (TK[1] + STRIP)); gl.uniform3f(pr.u('uOn'), V.loop.ok ? 1 : 0, V.under && V.under.ok ? 1 : 0, V.tank && V.tank.ok ? 1 : 0);
     gl.uniform1f(pr.u('uT'), t); gl.uniform1f(pr.u('uDim'), dim); gl.uniform1f(pr.u('uLit'), api.lit); gl.uniform1f(pr.u('uZ'), z); gl.uniform1f(pr.u('uLine'), line); gl.uniform1f(pr.u('uDepth'), depth); gl.uniform1f(pr.u('uArch'), ss(.84, .97, p));
-    var O = [[.415, .585], [.565, .735], [.715, .90]], u = []; O.forEach(function (o) { var k = cl(o[0], o[1], p), a = ss(0, .30, k) * (1 - ss(.76, 1, k)); u.push(a, .80 + k * .36, (1 - ss(0, .34, k)) * .75 + ss(.74, 1, k) * .5); });
+    var O = [[.415, .585], [.565, .735], [.70, .885]], u = []; O.forEach(function (o) { var k = cl(o[0], o[1], p), a = ss(0, .30, k) * (1 - ss(.76, 1, k)); u.push(a, .80 + k * .36, (1 - ss(0, .34, k)) * .75 + ss(.74, 1, k) * .5); });
     gl.uniform3fv(pr.u('uW[0]'), new Float32Array(u)); gl.uniform2f(pr.u('uWR'), port ? .9 : .82, port ? 2 : 4); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) {
