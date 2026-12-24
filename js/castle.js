@@ -17,11 +17,14 @@
     ' c+=vec3(.80,.90,.95)*s*uSn*mix(1.,.35,smoothstep(.62,1.,sc.y));c+=(h1(gl_FragCoord.xy+fract(uT)*31.)-.5)/255.*2.4;O=vec4(c,1.);}'
   ].join('\n');
   var gl, pr, T, live = false, seen = false, w, h, t0 = performance.now(), k, o, busy = false;
-  function start() { if (busy) return; busy = true; try { gl = W.context(cv); if (!gl) throw 0; pr = W.program(gl, FS); W.quad(gl); } catch (e) { if (e && e.message) console.warn(e.message); return; } img.loading = 'eager'; W.image(img.currentSrc || img.src).then(function (i) { T = W.texture(gl, i); size(); live = true; cv.classList.add('on'); requestAnimationFrame(loop); }).catch(function () { }); }
+  function start() { if (busy) return; busy = true; try { gl = W.context(cv); if (!gl) throw 0; pr = W.program(gl, FS); W.quad(gl); } catch (e) { if (e && e.message) console.warn(e.message); return; } img.loading = 'eager'; Promise.all([W.image(img.currentSrc || img.src), pr.ready]).then(function (i) { T = W.texture(gl, i[0]); size(); live = true; draw(performance.now()); W.ready(gl, cv); requestAnimationFrame(loop); }).catch(function () { }); }
   function size() { var d = Math.min(devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d); var A = 1954 / 1100, a = img.getBoundingClientRect(), iw = Math.max(a.width, a.height * A), ih = iw / A, op = getComputedStyle(img).objectPosition.split(' ').map(parseFloat); k = [a.width / iw, a.height / ih]; o = [op[0] / 100 * (1 - k[0]), op[1] / 100 * (1 - k[1])]; }
   function loop(now) {
     if (!seen || document.hidden) return void setTimeout(function () { requestAnimationFrame(loop); }, 200);
-    var t = (now - t0) / 1000 + 40; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pr.p); W.bind(gl, pr, 'uTex', 0, T); gl.uniform2f(pr.u('uRes'), w, h); gl.uniform2fv(pr.u('uK'), k); gl.uniform2fv(pr.u('uO'), o); gl.uniform1f(pr.u('uT'), t); gl.uniform1f(pr.u('uL'), .742); gl.uniform1f(pr.u('uSn'), 1); gl.uniform1f(pr.u('uW'), Math.sin(t * .11) * .12); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(loop);
+    draw(now); requestAnimationFrame(loop);
+  }
+  function draw(now) {
+    var t = (now - t0) / 1000 + 40; gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pr.p); W.bind(gl, pr, 'uTex', 0, T); gl.uniform2f(pr.u('uRes'), w, h); gl.uniform2fv(pr.u('uK'), k); gl.uniform2fv(pr.u('uO'), o); gl.uniform1f(pr.u('uT'), t); gl.uniform1f(pr.u('uL'), .742); gl.uniform1f(pr.u('uSn'), 1); gl.uniform1f(pr.u('uW'), Math.sin(t * .11) * .12); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }, { rootMargin: '5%' }).observe(root);
   addEventListener('resize', function () { if (live) size(); });

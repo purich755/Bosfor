@@ -29,7 +29,7 @@
   /* ---------- сцены запускаются рядом с экраном ---------- */
   function near(el, fn, m) { var o = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { o.disconnect(); fn(); } }, { rootMargin: m || '120% 0px' }); o.observe(el); }
   var hero = window.__hero, rit = window.__ritual, went = false;
-  function wake() { if (went) return; went = true; hero && hero.start(); near($('[data-ritual]'), function () { rit && rit.start(); }); near($('[data-vip]'), function () { window.__vip && window.__vip.start(); }); near($('[data-castle]'), function () { window.__castle && window.__castle.start(); }); }
+  function wake() { if (went) return; went = true; hero && hero.start(); var c = navigator.connection; if (rit && !(c && c.saveData)) setTimeout(function () { rit.start(); }, 900); near($('[data-ritual]'), function () { rit && rit.start(); }); near($('[data-vip]'), function () { window.__vip && window.__vip.start(); }); near($('[data-castle]'), function () { window.__castle && window.__castle.start(); }); }
   if (!calm) { setTimeout(wake, 1400); ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, wake, { once: true, passive: true }); }); }
   else near($('[data-vip]'), function () { window.__vip && window.__vip.start(); });
 

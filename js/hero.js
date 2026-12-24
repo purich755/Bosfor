@@ -114,12 +114,12 @@
     catch (e) { if (window.console && e && e.message) console.warn('Вода выключена:', e.message); gl = null; document.body.classList.add('no-gl'); return; }
     Promise.all([
       W.image(img.currentSrc || img.src), W.image('assets/img/mask-' + K.mask + '.png'), W.image('assets/img/mosaic' + (innerWidth < 768 ? '-s' : '') + '.webp'), W.image('assets/img/tile.webp'),
-      document.fonts.load('100px Forum', 'Потом').then(decal)
+      document.fonts.load('100px Forum', 'Потом').then(decal), pr.ready, sim.pr ? sim.pr.ready : 0
     ]).then(function (a) {
       T.tex = W.texture(gl, a[0]); T.mask = W.texture(gl, a[1]);
       T.mos = W.texture(gl, a[2], { wrap: gl.REPEAT, mip: 1 }); T.tile = W.texture(gl, a[3], { wrap: gl.MIRRORED_REPEAT, mip: 1 }); T.dec = W.texture(gl, a[4], { mip: 1 });
       size(); t0 = last = performance.now(); live = true; api.ready = true; frame(t0);
-      cv.classList.add('on'); document.body.classList.add('gl-on'); requestAnimationFrame(loop);
+      W.ready(gl, cv, function () { document.body.classList.add('gl-on'); }); requestAnimationFrame(loop);
     }).catch(function (e) { console.warn(e.message); document.body.classList.add('no-gl'); });
   }
 

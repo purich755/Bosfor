@@ -23,8 +23,8 @@
     try { gl = W.context(cv); if (!gl) throw 0; pr = W.program(gl, FS); W.quad(gl); sim = new W.Sim(gl, 192); } catch (e) { if (e && e.message) console.warn(e.message); gl = null; }
     if (!gl) return;
     img.loading = 'eager';
-    Promise.all([W.image(img.currentSrc || img.src), W.image('assets/img/vip-night.webp'), W.image('assets/img/mask-v.png'), W.image('assets/img/vip-lamps.png')]).then(function (a) {
-      T.a = W.texture(gl, a[0]); T.n = W.texture(gl, a[1]); T.m = W.texture(gl, a[2]); T.l = W.texture(gl, a[3]); size(); live = true; cv.classList.add('on');
+    Promise.all([W.image(img.currentSrc || img.src), W.image('assets/img/vip-night.webp'), W.image('assets/img/mask-v.png'), W.image('assets/img/vip-lamps.png'), pr.ready, sim.pr ? sim.pr.ready : 0]).then(function (a) {
+      T.a = W.texture(gl, a[0]); T.n = W.texture(gl, a[1]); T.m = W.texture(gl, a[2]); T.l = W.texture(gl, a[3]); size(); live = true; draw(performance.now(), .016); W.ready(gl, cv);
     }).catch(function (e) { console.warn(e.message); });
   }
   function size() { var d = Math.min(devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d); var a = img.getBoundingClientRect(), ow = Math.max(a.width, a.height * 1.5), oh = ow / 1.5, op = getComputedStyle(img).objectPosition.split(' ').map(parseFloat); P = { k: [a.width / ow, a.height / oh], x: (op[0] || 0) / 100, y: (op[1] || 0) / 100 }; }

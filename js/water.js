@@ -7,17 +7,21 @@
   W.VS = '#version 300 es\nin vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
   W.HEAD = '#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 v;out vec4 O;\n';
 
+  // компиляция шейдера идёт в фоне: статус спрашиваем, когда драйвер закончил, страница при этом не замирает
   W.program = function (gl, fs) {
-    function sh(t, s) {
-      var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
-      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
-      return o;
-    }
-    var p = gl.createProgram(), c = {};
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, W.VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, W.HEAD + fs));
+    var px = gl.getExtension('KHR_parallel_shader_compile'), p = gl.createProgram(), c = {}, S = [[gl.VERTEX_SHADER, W.VS], [gl.FRAGMENT_SHADER, W.HEAD + fs]].map(function (q) {
+      var o = gl.createShader(q[0]); gl.shaderSource(o, q[1]); gl.compileShader(o); gl.attachShader(p, o); return o;
+    });
     gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    return { p: p, u: function (n) { return n in c ? c[n] : (c[n] = gl.getUniformLocation(p, n)); } };
+    return {
+      p: p, u: function (n) { return n in c ? c[n] : (c[n] = gl.getUniformLocation(p, n)); },
+      ready: new Promise(function (ok, no) {
+        (function look() {
+          if (px && !gl.isContextLost() && !gl.getProgramParameter(p, px.COMPLETION_STATUS_KHR)) return void setTimeout(look, 30);
+          if (gl.getProgramParameter(p, gl.LINK_STATUS)) ok(); else no(new Error(gl.getProgramInfoLog(p) || S.map(function (o) { return gl.getShaderInfoLog(o); }).join(' ') || 'шейдер не собрался'));
+        })();
+      })
+    };
   };
   W.context = function (cv) { return cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); };
   W.quad = function (gl) {
@@ -49,6 +53,14 @@
       i.onerror = function () { no(new Error('нет картинки ' + u)); };
       i.src = u;
     });
+  };
+  // холст показываем, только когда видеокарта закончила первый кадр: иначе на его месте чёрный прямоугольник
+  W.ready = function (gl, cv, cb) {
+    var s = gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null, t = performance.now(); gl.flush();
+    (function look() {
+      if (s && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 6000) return void setTimeout(look, 40);
+      requestAnimationFrame(function () { cv.classList.add('on'); cb && cb(); });
+    })();
   };
   W.bind = function (gl, pr, name, unit, t) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(pr.u(name), unit); };
 

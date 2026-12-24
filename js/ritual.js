@@ -3,7 +3,7 @@
   'use strict';
   var W = window.BW, root = document.querySelector('[data-ritual]'); if (!root || !W) return;
   var cv = root.querySelector('canvas'), arts = [].slice.call(root.querySelectorAll('.rit-t')), pics = [].slice.call(root.querySelectorAll('.rit-pics img')), btns = [].slice.call(root.querySelectorAll('.rit-nav button'));
-  var api = window.__ritual = { p: 0, start: start, sync: sync, n: arts.length }, cur = -1;
+  var api = window.__ritual = { p: 0, start: start, sync: sync, n: arts.length }, cur = -1, shown = false, box = root.querySelector('.rit-pics');
   var FS = W.lib(4) + [
     'uniform sampler2D uA,uB;uniform vec4 uCA,uCB;uniform vec2 uRes;uniform float uMix,uN,uT,uFog,uSc;',
     'vec2 cov(vec2 s,vec4 c){return clamp((s-.5)*c.xy+c.zw,vec2(.002),vec2(.998));}',
@@ -31,23 +31,32 @@
   function sync() {
     var x = api.p * (api.n - 1 + .55), i = Math.min(api.n - 1, Math.floor(x)), f = x - i, m = i < api.n - 1 ? Math.min(1, Math.max(0, (f - .42) / .58)) : 0;
     api.i = i; api.m = m; var k = m > .5 ? i + 1 : i;
-    if (k !== cur) { cur = k; arts.forEach(function (a, j) { a.classList.toggle('on', j === k); }); btns.forEach(function (b, j) { b.classList.toggle('on', j === k); if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); if (!live) pics.forEach(function (a, j) { a.classList.toggle('on', j === k); }); }
+    if (k !== cur) { cur = k; arts.forEach(function (a, j) { a.classList.toggle('on', j === k); }); btns.forEach(function (b, j) { b.classList.toggle('on', j === k); if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); if (!shown) still(k); }
+  }
+  // пока холст не готов: сначала размытая заглушка, фото проявляется, когда раскодировано
+  function still(k) {
+    var a = pics[k]; box.style.background = a.style.background; pics.forEach(function (b, j) { if (j !== k) b.classList.remove('on'); }); a.loading = 'eager';
+    var on = function () { if (cur === k) a.classList.add('on'); }; a.decode ? a.decode().then(on, on) : on();
   }
   function start() {
     if (gl || busy) return; busy = true;
     try { gl = W.context(cv); if (!gl) throw 0; pr = W.program(gl, FS); W.quad(gl); } catch (e) { if (e && e.message) console.warn(e.message); gl = null; return; }
+    var turn = pr.ready;
     pics.forEach(function (im, i) {
       var o = S[i] = { t: W.texture(gl, null), a: 1.6, ok: false };
       im.loading = 'eager';
-      W.image(im.currentSrc || im.src).then(function (g) { o.t = W.texture(gl, g, { mip: 1 }); o.a = g.naturalWidth / g.naturalHeight; o.ok = true; if (S.every(function (q) { return q.ok; })) go(); });
+      var got = W.image(im.currentSrc || im.src);
+      // по одному снимку за раз, чтобы видеокарта успевала рисовать страницу
+      turn = turn.then(function () { return got; }).then(function (g) { o.t = W.texture(gl, g, { mip: 1 }); o.a = g.naturalWidth / g.naturalHeight; o.ok = true; if (i === pics.length - 1) go(); return new Promise(function (r) { setTimeout(r, 60); }); });
       var src = im.getAttribute('data-video'); if (src) { if (innerWidth / innerHeight <= 1) src = src.replace('-l.', '-p.'); o.src = src; }
     });
+    turn.catch(function (e) { console.warn(e && e.message); });
   }
   function video(o) {
     var v = o.v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = o.src;
     v.addEventListener('playing', function () { o.vt = o.vt || W.texture(gl, null); o.play = true; }); v.addEventListener('error', function () { o.src = null; });
   }
-  function go() { size(); live = true; cv.classList.add('on'); requestAnimationFrame(loop); }
+  function go() { size(); live = true; draw(performance.now()); W.ready(gl, cv, function () { shown = true; }); requestAnimationFrame(loop); }
   function size() { var d = Math.min(devicePixelRatio || 1, 1.5); w = cv.clientWidth; h = cv.clientHeight; cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
   function cov(a, z) { var s = w / h, x = s > a ? 1 : s / a, y = s > a ? a / s : 1; return [x / z, y / z, .5, .5]; }
   function use(o, on) {

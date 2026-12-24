@@ -1,12 +1,12 @@
 // Сборка index.html: node tools/build.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto'; import * as D from '../src/data.mjs';
-const rd = f => fs.readFileSync(f, 'utf8'), S = JSON.parse(rd('src/sizes.json')), N = '\u00a0';
+const rd = f => fs.readFileSync(f, 'utf8'), S = JSON.parse(rd('src/sizes.json')), Q = JSON.parse(rd('src/lqip.json')), N = '\u00a0';
 const h = f => f + '?v=' + crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
 const rub = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, N) + N + '₽';
 // неразрывные пробелы после коротких слов
 const ty = s => s.replace(/(^|[\s(«])(а|в|во|и|к|ко|на|не|но|о|об|от|по|с|со|у|за|из|до|для|без|как|или|мы|вы|он|ни)\s+/gi, (m, a, b) => a + b + N).replace(/(^|[\s(«\u00a0])(а|в|и|к|на|не|о|от|по|с|у|за|из|до)\s+/gi, (m, a, b) => a + b + N).replace(/(\d) (₽|м²|мин|час|гост|лет)/g, `$1${N}$2`);
 const size = n => S[n] || (() => { throw new Error('нет размера ' + n); })();
-const img = (n, alt, o = {}) => { const [w, hh] = size(n); return `<img src="assets/img/${n}.webp" width="${w}" height="${hh}" alt="${alt}"${o.eager ? '' : ' loading="lazy"'} decoding="async"${o.x ? ' ' + o.x : ''}>`; };
+const img = (n, alt, o = {}) => { const [w, hh] = size(n); return `<img src="assets/img/${n}.webp" width="${w}" height="${hh}" alt="${alt}"${o.eager ? '' : ' loading="lazy"'} decoding="async"${Q[n] ? ` style="background:url(data:image/webp;base64,${Q[n]}) 50%/cover"` : ''}${o.x ? ' ' + o.x : ''}>`; };
 const pic = (l, p, alt, o = {}) => `<picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/img/${p}.webp">${img(l, alt, o)}</picture>`;
 const tel = (k, t, c = 'btn') => `<a class="${c}" href="tel:${D.tel[k][0]}"><span>${t}</span></a>`;
 const seal = rd('src/seal.svg'), word = rd('src/word.svg').replace('<svg', '<svg class="word" aria-hidden="true"');
