@@ -1,0 +1,10 @@
+raw/
+screenshots/
+node_modules/
+*.md
+__pycache__/
+.lh/
+.claude/
+tools/*
+!tools/build.mjs
+!tools/serve.mjs
