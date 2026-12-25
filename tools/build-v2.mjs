@@ -34,7 +34,7 @@ const body = `
 <section class="sea" id="hero" data-sea data-words='${JSON.stringify(DEEP)}'>
   <i class="anchor" id="ritual"></i>
   <div class="stage">
-    <div class="hall">${pic('v:hall-l', 'v:hall-p', 'Зал хаммама: лежаки, белые колонны и круглый бассейн в мозаике', { eager: 1, x: 'fetchpriority="high"' })}<video muted playsinline preload="none" aria-hidden="true" data-fly></video></div>
+    <div class="hall">${pic('v:pool-l', 'v:pool-p', 'Круглый бассейн хаммама в мозаике, над водой льётся струя', { eager: 1, x: 'fetchpriority="high"' })}</div>
     <canvas data-gl aria-hidden="true"></canvas>
     <div class="hero-t">
       <h1>${ty('Турецкий хаммам в Перми')}</h1>
@@ -44,7 +44,7 @@ const body = `
     <p class="sr">${DEEP.join('. ')}.</p>
     <div class="rit" data-rit>
       <h2 class="sr">Как проходит хаммам</h2>
-      <div class="rooms">${RIT.map(([k, n], i) => `<div class="room${i ? '' : ' first'}" data-room><div class="jamb"></div><div class="ph">${pic(k + '-l', k + '-p', n, { x: k === 'water' || k === 'tea' ? `data-video="${k}"` : '' })}</div></div>`).join('')}</div>
+      <div class="rooms">${RIT.map(([k, n], i) => `<div class="room${i ? '' : ' first'}" data-room><div class="jamb"></div><div class="ph">${pic((k === 'water' || k === 'tea' ? 'v:' : '') + k + '-l', (k === 'water' || k === 'tea' ? 'v:' : '') + k + '-p', n, { x: k === 'water' || k === 'tea' ? `data-video="${k}"` : '' })}</div></div>`).join('')}</div>
       <div class="rit-txt">${RIT.map(([k, n, t], i) => `<article class="rt${i ? '' : ' on'}"><h3><span>${n}</span></h3><p>${ty(t)}</p></article>`).join('')}</div>
       <div class="rit-nav" role="group" aria-label="Шаги ритуала">${RIT.map(([k, n], i) => `<button type="button"${i ? '' : ' class="on" aria-current="step"'}>${n.split(' ').pop().replace(/^./, c => c.toUpperCase())}</button>`).join('')}</div>
     </div>
@@ -102,7 +102,7 @@ const body = `
 
 <section class="rest" id="restaurant">
   <div class="rest-top" data-lamp>
-    <div class="rest-pic">${img('r-lamp', 'Фонари над столами ресторана и вечерний свет в окне', { x: 'data-video="../assets/video/lamp.mp4"' })}</div>
+    <div class="rest-pic">${img('v:r-lamp', 'Фонари над столами ресторана и вечерний свет в окне', { x: 'data-video="assets/video/lamp.mp4"' })}</div>
     <div class="wrap"><h2>${ty('После пара всегда хочется есть')}</h2><p>${ty('Европейская и авторская кухня, бархатные диваны и фонари над столами. Можно прийти и просто так, без хаммама.')}</p>${tel('rest', 'Позвонить в ресторан')}</div>
   </div>
   <div class="rib" data-rib tabindex="0" role="group" aria-label="Блюда ресторана, прокрутка вбок"><ul>${D.ribbon.map(r => r[0] === 'd' ? `<li class="di">${img('d-' + r[1], D.dishAlt[r[1]])}</li>` : r[0] === 'h' ? `<li class="ha">${img(r[1], r[2])}</li>` : `<li class="qu"><blockquote><p>«${ty(r[1])}»</p><footer>${r[2]}</footer></blockquote></li>`).join('')}</ul></div>
